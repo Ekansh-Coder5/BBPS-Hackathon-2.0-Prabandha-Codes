@@ -1,0 +1,142 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rakshak Control</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <img class="lg" src="logo.png" alt="logo">
+      <div>
+        <div class="t1">Prabandha</div>
+        <div class="t2">Rakshak Control</div>
+      </div>
+    </div>
+    <div class="sp"></div>
+    <div class="meta">
+      <label>Model:</label>
+      <select id="sel"></select>
+      <label>Status:</label>
+      <span id="st" class="st off">INACTIVE</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="col">
+      <div class="card">
+        <div class="ch">
+          <span id="dot" class="dot"></span>
+          <span class="ttl">LIVE FEED</span>
+          <span class="sub" id="res">Auto</span>
+        </div>
+        <div class="cv">
+          <img id="v" class="vid" alt="live">
+          <div id="grid" class="grid hide"></div>
+          <div class="ov" id="ov">
+            <div id="a">ALT: --</div>
+            <div id="s">SPD: --</div>
+            <div id="g">GPS: --</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="stop" class="btn danger flex">⚠️ FORCE STOP</button>
+        <button id="gb" class="btn">▦ Grid View</button>
+      </div>
+
+      <div class="tiles">
+        <div class="tl"><div class="k">Detections</div><div id="cnt" class="v">0</div></div>
+        <div class="tl"><div class="k">Battery</div><div id="b" class="v">--</div></div>
+        <div class="tl"><div class="k">Signal</div><div id="q" class="v">--</div></div>
+        <div class="tl"><div class="k">Temp</div><div id="t" class="v">--</div></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  const DRONES = [
+    {name:"Vayu 1a", stream:"http://192.168.1.136:5000/video_feed", meta:"http://192.168.1.136:5000/metrics",
+     tele:{alt:"45.2m", spd:"12.5 m/s", gps:"37.7749°N 122.4194°W", bat:"87%", sig:"-45 dBm", tmp:"42°C"}},
+    {name:"Vayu 1b", stream:"http://192.168.1.150:5000/video_feed", meta:"http://192.168.1.150:5000/metrics",
+     tele:{alt:"52.8m", spd:"9.3 m/s", gps:"28.6139°N 77.2090°E", bat:"73%", sig:"-52 dBm", tmp:"39°C"}}
+  ];
+
+  const sel=$id('sel'), v=$id('v'), st=$id('st'), dot=$id('dot');
+  const a=$id('a'), s=$id('s'), g=$id('g'), b=$id('b'), q=$id('q'), t=$id('t'), cnt=$id('cnt');
+  const stop=$id('stop'), grid=$id('grid'), gb=$id('gb');
+
+  DRONES.forEach((d,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=d.name; sel.appendChild(o); });
+  sel.value=0;
+
+  let paused=false, timer=null;
+
+  function $id(x){return document.getElementById(x)}
+  function setSt(on){
+    st.textContent = on ? "ACTIVE" : "INACTIVE";
+    st.classList.toggle('on', on); st.classList.toggle('off', !on);
+    dot.classList.toggle('on', on);
+  }
+  function tele(w){
+    a.textContent = "ALT: " + (w.alt||"--");
+    s.textContent = "SPD: " + (w.spd||"--");
+    g.textContent = "GPS: " + (w.gps||"--");
+    b.textContent = w.bat||"--";
+    q.textContent = w.sig||"--";
+    t.textContent = w.tmp||"--";
+  }
+
+  async function ping(u, ms=1200){
+    const c=new AbortController(); const z=setTimeout(()=>c.abort(), ms);
+    try{ await fetch(u, {signal:c.signal, cache:'no-store', mode:'no-cors'}); clearTimeout(z); return true; }
+    catch(e){ clearTimeout(z); return false; }
+  }
+
+  async function pull(d){
+    try{
+      const r = await fetch(d.meta, {cache:'no-store'});
+      if(!r.ok) throw 0;
+      const m = await r.json();
+      cnt.textContent = String(m.det_count ?? 0);
+      tele({alt:m.alt||d.tele.alt, spd:m.spd||d.tele.spd, gps:m.gps||d.tele.gps,
+            bat:m.battery||d.tele.bat, sig:m.signal||d.tele.sig, tmp:m.temp||d.tele.tmp});
+      setSt(!paused);
+    }catch{
+      cnt.textContent = "0";
+      tele(d.tele);
+      setSt(!paused && await ping(d.stream));
+    }
+  }
+
+  async function load(i){
+    const d = DRONES[i];
+    if(!paused) v.src = d.stream + `?t=${Date.now()}`;
+    tele(d.tele);
+    await pull(d);
+    clearInterval(timer);
+    timer = setInterval(()=>pull(d), 2000);
+  }
+
+  sel.addEventListener('change', ()=> load(parseInt(sel.value)));
+  stop.addEventListener('click', async ()=>{
+    paused=!paused;
+    const d=DRONES[parseInt(sel.value)];
+    if(paused){
+      v.dataset.prev=v.src; v.src="";
+      setSt(false);
+      stop.textContent="▶ Resume"; stop.classList.remove('danger'); stop.classList.add('go');
+    }else{
+      v.src=d.stream+`?t=${Date.now()}`;
+      await pull(d);
+      stop.textContent="⚠️ FORCE STOP"; stop.classList.add('danger'); stop.classList.remove('go');
+    }
+  });
+  gb.addEventListener('click', ()=>{ grid.classList.toggle('hide'); gb.classList.toggle('on') });
+
+  window.addEventListener('load', ()=> load(0));
+  </script>
+</body>
+</html>

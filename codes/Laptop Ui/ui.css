@@ -1,0 +1,42 @@
+:root{--bg:#0b1220;--c:#111827;--ln:#1f2a37;--tx:#e5e7eb;--md:#9aa4b2;--ac:#2b95f0;--bad:#e84d4d;--ok:#22c55e}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,Segoe UI,Roboto,sans-serif}
+
+.bar{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--ln);background:#0f1629;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px}
+.lg{width:28px;height:28px;border-radius:6px;object-fit:contain;background:#0c1326}
+.t1{font-weight:700;letter-spacing:.2px}
+.t2{font-size:12px;color:var(--md)}
+.sp{flex:1}
+.meta{display:flex;gap:12px;align-items:center}
+.st{padding:2px 10px;border-radius:10px;font-size:12px;border:1px solid var(--ln)}
+.st.on{background:rgba(34,197,94,.12);color:#86efac;border-color:rgba(34,197,94,.35)}
+.st.off{background:rgba(232,77,77,.12);color:#fca5a5;border-color:rgba(232,77,77,.35)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#6b7280;margin-right:6px}
+.dot.on{background:var(--ok)}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px;max-width:1400px;margin:0 auto}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ch{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ln)}
+.ttl{font-weight:600}.sub{margin-left:auto;color:var(--md);font-size:12px}
+.cv{position:relative;overflow:hidden;border-radius:0 0 12px 12px;background:#000}
+.vid{width:100%;height:72vh;display:block;object-fit:contain;background:#000}
+
+.ov{position:absolute;left:14px;bottom:14px;color:#ffe082;font-size:13px;background:rgba(0,0,0,.35);padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
+.grid{position:absolute;inset:0;pointer-events:none;background-image:
+ linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+ background-size:calc(100%/6) calc(100%/4)}
+.hide{display:none}
+
+.row{display:flex;gap:12px;margin-top:14px}
+.btn{border:1px solid var(--ln);background:#121a2e;color:var(--tx);padding:12px 16px;border-radius:10px;cursor:pointer;transition:.15s background}
+.btn:hover{background:#16213b}
+.btn.flex{flex:1}
+.btn.danger{background:var(--bad);color:#fff;border-color:transparent}
+.btn.go{background:var(--ok);color:#0a0f1a;border-color:transparent}
+.btn.on{outline:2px solid rgba(43,149,240,.35)}
+
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.tl{background:#0f1629;border:1px solid var(--ln);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.k{color:var(--md);font-size:12px}.v{font-weight:700;font-size:16px}
+
